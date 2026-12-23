@@ -1,0 +1,27 @@
+name: Terbitkan website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  terbit:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak website-agv.zip
+        if: hashFiles('website-agv.zip') != ''
+        run: mkdir situs && unzip -q website-agv.zip -d situs && test -f situs/index.html
+      - uses: actions/upload-pages-artifact@v3
+        if: hashFiles('website-agv.zip') != ''
+        with:
+          path: situs
+      - uses: actions/deploy-pages@v4
+        if: hashFiles('website-agv.zip') != ''
